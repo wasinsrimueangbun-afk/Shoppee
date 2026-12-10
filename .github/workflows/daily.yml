@@ -1,0 +1,26 @@
+name: affiliate
+on:
+  schedule:
+    - cron: "0 3,6,10,13 * * *"   # 10:00 13:00 17:00 20:00 เวลาไทย
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: affiliate
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-thai-tlwg libfribidi0
+      - run: pip install requests pillow
+      - run: python run.py
+        env:
+          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+          SHOPEE_SECRET: ${{ secrets.SHOPEE_SECRET }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          AUTO_POST_FB: ${{ vars.AUTO_POST_FB }}
+      - run: |
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add docs && git commit -m post && git push

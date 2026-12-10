@@ -1,0 +1,26 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyber Magic</title>
+<style>
+:root{color-scheme:dark;--bg:#060b1a;--card:#0c1429;--line:#1c2745;--text:#eef2ff;--dim:#8d9abb;--a:#4f5bf0;--c:#22c7e8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif;display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+nav{border-right:1px solid var(--line);padding:20px}nav b{display:block;font-size:20px;margin-bottom:20px}
+nav a{display:block;color:var(--text);text-decoration:none;padding:10px 14px;border-radius:8px}nav a:first-of-type{background:linear-gradient(90deg,var(--a),#1d6fc4)}
+main{padding:24px;min-width:0}.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin-bottom:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.card strong{display:block;font-size:30px}
+img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}small{color:var(--dim)}
+button,.dl{background:var(--a);color:#fff;border:0;border-radius:7px;padding:7px 10px;margin:6px 4px 0 0;cursor:pointer;text-decoration:none;font:inherit;display:inline-block}
+@media(max-width:700px){body{display:block}nav{border:0}}
+</style>
+<nav><b>✳ Cyber Magic</b><a href="#">Dashboard</a><a href="#list">โพสต์ทั้งหมด</a></nav>
+<main><h1>สวัสดีทีมงาน 👋</h1><div class="grid" id="stats"></div><h2 id="list">คอนเทนต์ล่าสุด</h2><div class="grid" id="posts">กำลังโหลด</div></main>
+<script>
+const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'});
+[['โพสต์วันนี้',d.filter(p=>p.date===today).length+'/4'],['คลิปทั้งหมด',d.length],['ลง Facebook แล้ว',d.filter(p=>p.facebook).length],['ค่าคอมเฉลี่ย',d.length?(d.reduce((s,p)=>s+p.commission,0)/d.length*100).toFixed(1)+'%':'-']]
+.forEach(([k,v])=>{const c=el('div',k,'card');c.append(el('strong',v));stats.append(c)});
+posts.textContent=d.length?'':'ยังไม่มีโพสต์ ให้กด Run workflow ใน GitHub Actions';
+d.slice(-28).reverse().forEach(p=>{const c=el('div','','card'),i=el('img'),b=el('button','คัดลอกแคปชัน'),a=el('a','โหลดคลิป','dl');
+i.src=p.image;i.alt='';a.href=p.video;a.download='';b.onclick=()=>navigator.clipboard.writeText(p.caption).then(()=>b.textContent='คัดลอกแล้ว');
+c.append(i,el('div',p.name),el('small',`${p.date} ${p.time} | ขายแล้ว ${p.sales} | คอม ${(p.commission*100).toFixed(1)}% | FB ${p.facebook?'ลงแล้ว':'รอ'}`),el('br'),a,b);posts.append(c)})});
+</script></html>
